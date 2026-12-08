@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import Boton from '../components/Boton.jsx'
 import BuscadorDestinos from '../components/BuscadorDestinos.jsx'
 import Cargando from '../components/Cargando.jsx'
@@ -23,6 +23,16 @@ function Destinos() {
   // La búsqueda inicial viene de la URL (?q=...), por ejemplo desde el buscador del inicio
   const [searchParams] = useSearchParams()
   const [busqueda, setBusqueda] = useState(searchParams.get('q') ?? '')
+
+  // "key" cambia en cada navegación, incluso al pulsar "Destinos" estando aquí
+  // Así la búsqueda vuelve a lo que dice la URL
+  const { key } = useLocation()
+  const [keyAnterior, setKeyAnterior] = useState(key)
+  if (key !== keyAnterior) {
+    setKeyAnterior(key)
+    setBusqueda(searchParams.get('q') ?? '')
+  }
+
   const { datos: destinos, cargando, error, reintentar } = useDestinos()
 
   const texto = normalizar(busqueda.trim())

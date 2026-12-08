@@ -36,6 +36,25 @@ describe('Página Destinos', () => {
     expect(screen.getByText('6 destinos')).toBeInTheDocument()
   })
 
+  test('el enlace "Destinos" del menú limpia el filtro', async () => {
+    const usuario = renderApp('/destinos?q=Cusco')
+    const enlace = screen.getByRole('link', { name: 'Destinos' })
+    const buscador = screen.getByLabelText('Buscar por nombre o país')
+    await screen.findByText('1 de 6 destinos')
+
+    // Filtro que viene en la URL
+    await usuario.click(enlace)
+    expect(buscador).toHaveValue('')
+    expect(screen.getByText('6 destinos')).toBeInTheDocument()
+
+    // Filtro escrito en la misma página
+    await usuario.type(buscador, 'Roma')
+    expect(screen.getByText('1 de 6 destinos')).toBeInTheDocument()
+    await usuario.click(enlace)
+    expect(buscador).toHaveValue('')
+    expect(screen.getByText('6 destinos')).toBeInTheDocument()
+  })
+
   test('si el servidor falla muestra el error y permite reintentar', async () => {
     // Solo falla la primera petición
     server.use(
