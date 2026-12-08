@@ -19,6 +19,10 @@ Los datos son de ejemplo. No hay un backend real: las respuestas las entrega un 
 | Tailwind CSS | Todos los estilos de componentes y páginas |
 | Apollo Client | Consultas GraphQL de vuelos y hoteles (`ApolloProvider`, `useQuery`) |
 | MSW (Mock Service Worker) | Backend simulado: responde las peticiones REST y GraphQL desde un service worker |
+| Jest y React Testing Library | Pruebas unitarias e integradas |
+| Cypress | Pruebas E2E en el navegador |
+| start-server-and-test | Levantar el servidor antes de las pruebas E2E |
+| oxlint | Revisar el código |
 | gh-pages | Publicar la carpeta `dist` en la rama `gh-pages` (GitHub Pages) |
 
 ## Cómo correrlo
@@ -227,6 +231,7 @@ Los vuelos y hoteles no usan `useState`: los maneja Apollo con `useQuery`, que e
 ## Estructura de carpetas
 
 ```
+├── cypress/           pruebas E2E
 ├── public/            favicon.svg y mockServiceWorker.js (service worker de MSW)
 ├── scripts/           copiar-404.js (copia dist/index.html a dist/404.html)
 ├── src/
@@ -238,10 +243,13 @@ Los vuelos y hoteles no usan `useState`: los maneja Apollo con `useQuery`, que e
 │   ├── mocks/         backend simulado: datos, handlers y worker de MSW
 │   ├── pages/         una página por ruta
 │   ├── styles/        global.css y tailwind.css
+│   ├── test/          configuración y ayudas para las pruebas
 │   ├── utils/         funciones de ayuda
 │   ├── App.jsx        rutas
 │   └── main.jsx       punto de entrada (inicia MSW, ApolloProvider y BrowserRouter con la ruta base)
+├── cypress.config.js
 ├── index.html
+├── jest.config.js
 ├── vite.config.js
 └── package.json
 ```
@@ -322,6 +330,57 @@ Los colores van en variables para cambiarlos en un solo lugar y que todo el siti
 | 8 | Recargar el navegador en `/destinos/2` | La página carga normal (no queda en blanco ni da error). |
 | 9 | Entrar a `/destinos/99` | Se ve "Destino no encontrado" con un botón para ver todos los destinos. |
 | 10 | Entrar a una ruta que no existe | Se ve "Página no encontrada" con el botón para volver al inicio. |
+
+## Pruebas automáticas
+
+Uso estas herramientas:
+
+- **Jest** y **React Testing Library** para las pruebas unitarias e integradas.
+- **MSW** para responder las peticiones REST y GraphQL con los mismos datos de la app.
+- **Cypress** para las pruebas E2E, que usan el sitio como lo haría una persona.
+- **oxlint** para revisar el código.
+
+```bash
+npm run test            # pruebas con Jest
+npm run test:coverage   # pruebas con Jest y tabla de cobertura
+npm run e2e             # levanta el servidor y corre las pruebas E2E
+npm run cypress:open    # abre Cypress (con npm run dev en otra terminal)
+npm run lint            # revisa el código con oxlint
+```
+
+### Cobertura
+
+Son 25 pruebas y todas pasan. Mi meta era llegar al 90 % en Statements, Functions y Lines. No se cuentan `src/main.jsx` ni `src/mocks`.
+
+| Carpeta | % Statements | % Branches | % Functions | % Lines |
+|---|---|---|---|---|
+| **Total** | **97.51** | **95.23** | **98.46** | **97.33** |
+| `src` (`App.jsx`) | 100 | 100 | 100 | 100 |
+| `src/api` | 100 | 100 | 100 | 100 |
+| `src/components` | 100 | 92.1 | 100 | 100 |
+| `src/graphql` | 100 | 100 | 100 | 100 |
+| `src/hooks` | 91.3 | 83.33 | 100 | 90 |
+| `src/layouts` | 100 | 100 | 100 | 100 |
+| `src/pages` | 100 | 97.05 | 95 | 100 |
+| `src/utils` | 100 | 100 | 100 | 100 |
+
+### Qué revisa cada archivo
+
+| Archivo | Qué revisa |
+|---|---|
+| `src/App.test.jsx` | Las rutas, el menú, la página 404 y la búsqueda desde Inicio hasta el detalle. |
+| `src/pages/Destinos.test.jsx` | La carga, la lista, el filtro, el mensaje sin resultados, los errores y reintentar. |
+| `src/pages/DetalleDestino.test.jsx` | Los datos del destino, el destino que no existe, Vuelos / Hoteles, "Solo disponibles", reservar, los errores y reintentar. |
+| `src/utils/utils.test.js` | La disponibilidad y el formato de fechas y precios. |
+
+### Pruebas E2E
+
+Están en `cypress/e2e/flujos.cy.js`:
+
+1. Buscar un destino desde Inicio y entrar a su detalle.
+2. Filtrar en Destinos, ver el mensaje sin resultados y volver a ver todos.
+3. Cambiar entre Vuelos y Hoteles, usar "Solo disponibles" y reservar.
+4. Entrar a una ruta que no existe, volver al inicio y navegar con el menú.
 
 ## Pruebas en navegadores
 
